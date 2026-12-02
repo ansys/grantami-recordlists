@@ -96,8 +96,6 @@ jobs:
     strategy:
       matrix:
         server:
-          - name: "AZURE_VM_NAME_DEV"
-            url: "TEST_SERVER_DEV_URL"
           - name: "AZURE_VM_NAME_27R1"
             url: "TEST_SERVER_27R1_URL"
           - name: "AZURE_VM_NAME_26R1"
@@ -155,8 +153,6 @@ jobs:
           - "ubuntu-latest"
           - "windows-latest"
         server:
-          - url: "TEST_SERVER_DEV_URL"
-            version: "27.1"
           - url: "TEST_SERVER_27R1_URL"
             version: "27.1"
           - url: "TEST_SERVER_26R1_URL"
@@ -211,7 +207,7 @@ jobs:
       - name: "Run Ansys documentation building action"
         uses: ansys/actions/doc-build@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
         env:
-          TEST_SL_URL: ${{secrets.TEST_SERVER_DEV_URL}}
+          TEST_SL_URL: ${{secrets.TEST_SERVER_27R1_URL}}
           TEST_USER: ${{secrets.TEST_SERVER_ADMIN_USER}}
           TEST_PASS: ${{secrets.TEST_SERVER_ADMIN_PASS}}
           BUILD_EXAMPLES: "true"
