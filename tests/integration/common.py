@@ -200,7 +200,7 @@ class RecordCreator:
         search_api = SearchApi(self.admin_client)
         search_body = GsaSearchRequest(
             criterion=GsaRecordPropertyCriterion(
-                _property=GsaSearchableRecordProperty.RECORDNAME,
+                property_=GsaSearchableRecordProperty.RECORDNAME,
                 inner_criterion=GsaShortTextDatumCriterion(
                     value=self.history_name,
                 ),

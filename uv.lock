@@ -64,7 +64,7 @@ examples = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ansys-grantami-serverapi-openapi", specifier = ">=6.0,<7.0" },
+    { name = "ansys-grantami-serverapi-openapi", specifier = ">=6.0,<8.0", index = "https://pkgs.dev.azure.com/pyansys/_packaging/pyansys/pypi/simple/" },
     { name = "ansys-openapi-common", specifier = ">=2.0.0,<3.0.0" },
     { name = "requests", specifier = ">=2.26,<3.0.0" },
 ]
@@ -92,16 +92,16 @@ examples = [{ name = "jupyterlab", specifier = ">=4.0.0" }]
 
 [[package]]
 name = "ansys-grantami-serverapi-openapi"
-version = "6.0.0"
-source = { registry = "https://pypi.org/simple" }
+version = "7.0.0.dev1408"
+source = { registry = "https://pkgs.dev.azure.com/pyansys/_packaging/pyansys/pypi/simple/" }
 dependencies = [
     { name = "ansys-openapi-common" },
     { name = "python-dateutil" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bc/f3/dff7090134475f8113d591992aae560e550349a795e0b3f14ac512fbebaa/ansys_grantami_serverapi_openapi-6.0.0.tar.gz", hash = "sha256:d2f7f353d5680fe2a43c9dadec4bdcc5c764822ce9e81d5e243bd2d64326c9fd", size = 2447003, upload-time = "2026-10-06T12:24:22.361Z" }
+sdist = { url = "https://pkgs.dev.azure.com/pyansys/_packaging/705e121a-9631-49f5-8aaf-c7142856f923/pypi/download/ansys-grantami-serverapi-openapi/7.dev1408/ansys_grantami_serverapi_openapi-7.0.0.dev1408.tar.gz", hash = "sha256:b083e509dc8ad27424c25c130ff7631f35566756b903f6c1ae4a4c12cb64f61d", size = 2665061, upload-time = "2026-12-08T13:03:51Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d2/6e/4463911c1933907a8df2c9da9f4145919d27960ecb97f3fef3cd985b8bad/ansys_grantami_serverapi_openapi-6.0.0-py3-none-any.whl", hash = "sha256:57b042f9c7e5b62eeb4672e1f87890e25239182f9f3f6615d1d9b9beb4303762", size = 10715140, upload-time = "2026-10-06T12:24:19.451Z" },
+    { url = "https://pkgs.dev.azure.com/pyansys/_packaging/705e121a-9631-49f5-8aaf-c7142856f923/pypi/download/ansys-grantami-serverapi-openapi/7.dev1408/ansys_grantami_serverapi_openapi-7.0.0.dev1408-py3-none-any.whl", hash = "sha256:c7338eb1e25732ba8f8b9c5731bcdd3e4dc98847b1c9f7b35287add9bd30e819", size = 10718266, upload-time = "2026-12-08T13:03:49Z" },
 ]
 
 [[package]]
