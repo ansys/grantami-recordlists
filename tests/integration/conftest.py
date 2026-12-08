@@ -220,13 +220,13 @@ def resolvable_items(admin_client, training_database_guid) -> List[RecordListIte
     search_api = SearchApi(admin_client)
 
     is_any_record_type = GsaRecordPropertyCriterion(
-        _property=GsaSearchableRecordProperty.RECORDTYPE,
+        property_=GsaSearchableRecordProperty.RECORDTYPE,
         inner_criterion=GsaDiscreteTextValuesDatumCriterion(
-            any=["Record", "Generic", "Folder"],
+            any_=["Record", "Generic", "Folder"],
         ),
     )
     is_in_tensile_test_data_table = GsaRecordPropertyCriterion(
-        _property=GsaSearchableRecordProperty.TABLENAME,
+        property_=GsaSearchableRecordProperty.TABLENAME,
         inner_criterion=GsaShortTextDatumCriterion(
             text_match_behavior=GsaTextMatchBehavior.EXACTMATCH,
             value="Tensile Test Data",
@@ -235,8 +235,8 @@ def resolvable_items(admin_client, training_database_guid) -> List[RecordListIte
 
     search_body = GsaSearchRequest(
         criterion=GsaBooleanCriterion(
-            all=[is_any_record_type],
-            _none=[is_in_tensile_test_data_table],
+            all_=[is_any_record_type],
+            none_=[is_in_tensile_test_data_table],
         )
     )
     search_results = search_api.database_search(
@@ -280,14 +280,14 @@ def resolvable_rs_items(admin_client, rs_database_guid) -> List[RecordListItem]:
     search_api = SearchApi(admin_client)
 
     is_any_record_type = GsaRecordPropertyCriterion(
-        _property=GsaSearchableRecordProperty.RECORDTYPE,
+        property_=GsaSearchableRecordProperty.RECORDTYPE,
         inner_criterion=GsaDiscreteTextValuesDatumCriterion(
-            any=["Record", "Generic", "Folder"],
+            any_=["Record", "Generic", "Folder"],
         ),
     )
     search_body = GsaSearchRequest(
         criterion=GsaBooleanCriterion(
-            all=[is_any_record_type],
+            all_=[is_any_record_type],
         )
     )
     search_results = search_api.database_search(
