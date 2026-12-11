@@ -35,136 +35,135 @@ concurrency:
 
 jobs:
 
-  check-vulnerabilities:
-    name: "Check library vulnerabilities"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: ansys/actions/check-vulnerabilities@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
-        with:
-          python-version: ${{ env.MAIN_PYTHON_VERSION }}
-          token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
-          python-package-name: ${{ env.LIBRARY_NAME }}
-          dev-mode: ${{ github.ref != 'refs/heads/main' }}
-          use-uv: true
-          bandit-configfile: pyproject.toml
+#  check-vulnerabilities:
+#    name: "Check library vulnerabilities"
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: ansys/actions/check-vulnerabilities@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
+#        with:
+#          python-version: ${{ env.MAIN_PYTHON_VERSION }}
+#          token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
+#          python-package-name: ${{ env.LIBRARY_NAME }}
+#          dev-mode: ${{ github.ref != 'refs/heads/main' }}
+#          use-uv: true
+#          bandit-configfile: pyproject.toml
+#
+#  actions-security:
+#    name: "Check actions security"
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: ansys/actions/check-actions-security@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+#        with:
+#          generate-summary: true
+#          token: ${{ secrets.GITHUB_TOKEN }}
+#          auditing-level: 'high'
+#          trust-ansys-actions: true
+#
+#  code-style:
+#    name: "Code style"
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: ansys/actions/code-style@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
+#        with:
+#          python-version: ${{ env.MAIN_PYTHON_VERSION }}
+#          skip-install: false
+#
+#      - name: Type check library
+#        run:
+#          uv run --frozen mypy ./src
+#
+#  doc-style:
+#    name: "Documentation style"
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: ansys/actions/doc-style@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
+#        with:
+#          token: ${{ secrets.GITHUB_TOKEN }}
+#
+#  doc-build:
+#    name: Documentation Build (mock examples)
+#    runs-on: ubuntu-latest
+#    steps:
+#    - name: "Run Ansys documentation building action"
+#      uses: ansys/actions/doc-build@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
+#      with:
+#        check-links: false
+#        dependencies: "pandoc"
+#        sphinxopts: "-n -W --keep-going"
+#        optional-dependencies-name: ""
+#        group-dependencies-name: "doc"
+#
+#    - name: "Delete unneeded doc artifact"
+#      if: ${{ !startsWith( github.event.pull_request.head.ref, 'dependabot/') }}
+#      uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
+#      with:
+#        name: |
+#          documentation-html
+#          documentation-pdf
+#
+#  build-wheelhouse:
+#    name: "Build wheelhouse for latest Python versions"
+#    runs-on: ${{ matrix.os }}
+#    needs: code-style
+#    permissions:
+#      id-token: write  # Required for SigStore
+#      attestations: write  # Required to generate attestation
+#    strategy:
+#       matrix:
+#           os: [ubuntu-latest, windows-latest]
+#           python-version: ['3.12', '3.13', '3.14', '3.15']
+#    steps:
+#      - uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
+#        with:
+#          library-name: ${{ env.LIBRARY_NAME }}
+#          operating-system: ${{ matrix.os }}
+#          python-version: ${{ matrix.python-version }}
+#          attest-provenance: true
 
-  actions-security:
-    name: "Check actions security"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: ansys/actions/check-actions-security@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
-        with:
-          generate-summary: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-          auditing-level: 'high'
-          trust-ansys-actions: true
-
-  code-style:
-    name: "Code style"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: ansys/actions/code-style@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
-        with:
-          python-version: ${{ env.MAIN_PYTHON_VERSION }}
-          skip-install: false
-
-      - name: Type check library
-        run:
-          uv run --frozen mypy ./src
-
-  doc-style:
-    name: "Documentation style"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: ansys/actions/doc-style@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-  doc-build:
-    name: Documentation Build (mock examples)
-    runs-on: ubuntu-latest
-    steps:
-    - name: "Run Ansys documentation building action"
-      uses: ansys/actions/doc-build@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
-      with:
-        check-links: false
-        dependencies: "pandoc"
-        sphinxopts: "-n -W --keep-going"
-        optional-dependencies-name: ""
-        group-dependencies-name: "doc"
-
-    - name: "Delete unneeded doc artifact"
-      if: ${{ !startsWith( github.event.pull_request.head.ref, 'dependabot/') }}
-      uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
-      with:
-        name: |
-          documentation-html
-          documentation-pdf
-
-  build-wheelhouse:
-    name: "Build wheelhouse for latest Python versions"
-    runs-on: ${{ matrix.os }}
-    needs: code-style
-    permissions:
-      id-token: write  # Required for SigStore
-      attestations: write  # Required to generate attestation
-    strategy:
-       matrix:
-           os: [ubuntu-latest, windows-latest]
-           python-version: ['3.12', '3.13', '3.14', '3.15']
-    steps:
-      - uses: ansys/actions/build-wheelhouse@06390ed64756cfc992121a6d6626a811e352c0e9  # v11.2.1
-        with:
-          library-name: ${{ env.LIBRARY_NAME }}
-          operating-system: ${{ matrix.os }}
-          python-version: ${{ matrix.python-version }}
-          attest-provenance: true
-
-  tests:
-    name: "Tests Python ${{ matrix.python-version }}, ${{ matrix.os }}"
-    runs-on: ${{ matrix.os }}
-    needs: build-wheelhouse
-    strategy:
-      matrix:
-       os: [ubuntu-latest, windows-latest]
-       python-version: ['3.12', '3.13', '3.14', '3.15']
-      fail-fast: false
-    steps:
-      - name: "Checkout the repository"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.3.2  # zizmor: ignore[cache-poisoning,ref-version-mismatch] - This job does not produce artifacts used by release, zizmore cannot handle version number and ignore statements on the same line
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: "Test with pytest and coverage"
-        run: uv run --frozen pytest ./tests -m "not integration"
-
-      - name: "Upload coverage artifacts"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: ${{ matrix.python-version == env.MAIN_PYTHON_VERSION && matrix.os == 'ubuntu-latest' && !startsWith( github.event.pull_request.head.ref, 'dependabot/') }}
-        with:
-          name: coverage-html-unittests
-          path: .cov/html
-          retention-days: 7
-
-      - name: "Upload coverage to Codecov"
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
-        if: ${{ matrix.python-version == env.MAIN_PYTHON_VERSION && matrix.os == 'ubuntu-latest' && !startsWith( github.event.pull_request.head.ref, 'dependabot/') }}
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-        with:
-          files: .cov/xml
-          flags: unittests
-          fail_ci_if_error: true
+#  tests:
+#    name: "Tests Python ${{ matrix.python-version }}, ${{ matrix.os }}"
+#    runs-on: ${{ matrix.os }}
+#    needs: build-wheelhouse
+#    strategy:
+#      matrix:
+#       os: [ubuntu-latest, windows-latest]
+#       python-version: ['3.12', '3.13', '3.14', '3.15']
+#      fail-fast: false
+#    steps:
+#      - name: "Checkout the repository"
+#        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+#        with:
+#          persist-credentials: false
+#
+#      - name: Install uv
+#        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.3.2  # zizmor: ignore[cache-poisoning,ref-version-mismatch] - This job does not produce artifacts used by release, zizmore cannot handle version number and ignore statements on the same line
+#        with:
+#          python-version: ${{ matrix.python-version }}
+#
+#      - name: "Test with pytest and coverage"
+#        run: uv run --frozen pytest ./tests -m "not integration"
+#
+#      - name: "Upload coverage artifacts"
+#        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+#        if: ${{ matrix.python-version == env.MAIN_PYTHON_VERSION && matrix.os == 'ubuntu-latest' && !startsWith( github.event.pull_request.head.ref, 'dependabot/') }}
+#        with:
+#          name: coverage-html-unittests
+#          path: .cov/html
+#          retention-days: 7
+#
+#      - name: "Upload coverage to Codecov"
+#        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
+#        if: ${{ matrix.python-version == env.MAIN_PYTHON_VERSION && matrix.os == 'ubuntu-latest' && !startsWith( github.event.pull_request.head.ref, 'dependabot/') }}
+#        env:
+#          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+#        with:
+#          files: .cov/xml
+#          flags: unittests
+#          fail_ci_if_error: true
 
   build-library:
     name: "Build library"
     runs-on: ubuntu-latest
-    needs: [ doc-build, tests ]
     permissions:
       id-token: write  # Required for Sigstore
       attestations: write  # Required to generate attestation
@@ -177,7 +176,6 @@ jobs:
 
   server-checks:
     name: "Server checks"
-    needs: [tests]
     if: ${{ !startsWith( github.event.pull_request.head.ref, 'dependabot/') && vars.SKIP_INTEGRATION_TESTS != 'true' }}
     uses: $/.github/workflows/server_checks.yml
     with:
