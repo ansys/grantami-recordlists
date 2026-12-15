@@ -1,0 +1,158 @@
+name: "Clean up record lists on test servers"
+on:
+  workflow_dispatch:
+    inputs:
+      skip-vm-management:
+        description: >
+          Skip starting and stopping the test server virtual machines.
+        default: false
+        required: false
+        type: boolean
+
+# Share the integration tests' group so cleanup never runs while tests are using the servers.
+concurrency:
+  group: integration-server
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  PYTHON_VERSION: '3.12'
+  PIP_INDEX_URL: "https://${{ secrets.PYANSYS_PYPI_PRIVATE_PAT }}@pkgs.dev.azure.com/pyansys/_packaging/pyansys/pypi/simple/"
+  UV_INDEX_URL: "https://${{ secrets.PYANSYS_PYPI_PRIVATE_PAT }}@pkgs.dev.azure.com/pyansys/_packaging/pyansys/pypi/simple/"
+  UV_INDEX_PRIVATE_PYPI_USERNAME: "PAT"
+  UV_INDEX_PRIVATE_PYPI_PASSWORD: ${{ secrets.PYANSYS_PYPI_PRIVATE_PAT }}
+
+jobs:
+
+  start-vm:
+    name: "Start Azure VM"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        server:
+          - name: "AZURE_VM_NAME_DEV"
+            url: "TEST_SERVER_DEV_URL"
+          - name: "AZURE_VM_NAME_27R1"
+            url: "TEST_SERVER_27R1_URL"
+          - name: "AZURE_VM_NAME_26R1"
+            url: "TEST_SERVER_26R1_URL"
+          - name: "AZURE_VM_NAME_25R2"
+            url: "TEST_SERVER_25R2_URL"
+          - name: "AZURE_VM_NAME_25R1"
+            url: "TEST_SERVER_25R1_URL"
+          - name: "AZURE_VM_NAME_24R2"
+            url: "TEST_SERVER_24R2_URL"
+    steps:
+      - name: "Checkout the repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: "Start VM with Azure CLI"
+        uses: azure/CLI@9eb25b8360668fb0ecbafa808d40e2197b2f5f52  #v3.0.0
+        if: ${{ !(inputs.skip-vm-management) }}
+        env:
+          APP_ID: ${{ secrets.AZURE_APP_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SECRET: ${{ secrets.AZURE_SECRET }}
+          RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          SERVER_NAME: ${{ secrets[matrix.server.name] }}  # zizmor: ignore[overprovisioned-secrets,obfuscation] - No support in matrix for variable interpolation
+        with:
+          azcliversion: 2.32.0
+          inlineScript: |
+            az login --service-principal -u ${APP_ID} -p ${SECRET} --tenant ${TENANT_ID}
+            az vm start -g ${RESOURCE_GROUP} -n ${SERVER_NAME}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.4.1
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: "Check if server is ready"
+        run: |
+          uv run ./.github/scripts/check_server.py
+        env:
+          TEST_SL_URL: ${{ secrets[matrix.server.url] }}  # zizmor: ignore[overprovisioned-secrets,obfuscation] - No support in matrix for variable interpolation
+          TEST_USER: ${{ secrets.TEST_SERVER_ADMIN_USER }}
+          TEST_PASS: ${{ secrets.TEST_SERVER_ADMIN_PASS }}
+
+  clean-record-lists:
+    name: "Clean up record lists: ${{ matrix.server }}"
+    runs-on: ubuntu-latest
+    needs: start-vm
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        server:
+          - "TEST_SERVER_DEV_URL"
+          - "TEST_SERVER_27R1_URL"
+          - "TEST_SERVER_26R1_URL"
+          - "TEST_SERVER_25R2_URL"
+          - "TEST_SERVER_25R1_URL"
+          - "TEST_SERVER_24R2_URL"
+      fail-fast: false
+    steps:
+      - name: "Checkout the repository"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e  # v10.4.1
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # Admin runs first so it can withdraw published lists; the basic user then
+      # deletes its own private lists, which the admin cannot see.
+      - name: "Delete lists as admin user"
+        run: uv run --frozen python ./.github/scripts/clean_record_lists.py
+        env:
+          TEST_SL_URL: ${{ secrets[matrix.server] }}  # zizmor: ignore[overprovisioned-secrets,obfuscation] - No support in matrix for variable interpolation
+          TEST_USER: ${{ secrets.TEST_SERVER_ADMIN_USER }}
+          TEST_PASS: ${{ secrets.TEST_SERVER_ADMIN_PASS }}
+
+      - name: "Delete lists as basic user"
+        if: ${{ !cancelled() }}
+        run: uv run --frozen python ./.github/scripts/clean_record_lists.py
+        env:
+          TEST_SL_URL: ${{ secrets[matrix.server] }}  # zizmor: ignore[overprovisioned-secrets,obfuscation] - No support in matrix for variable interpolation
+          TEST_USER: ${{ secrets.TEST_SERVER_USER }}
+          TEST_PASS: ${{ secrets.TEST_SERVER_PASS }}
+
+  check-workflow-runs:
+    if: ${{ !cancelled() }}
+    name: Check if there are active workflow runs
+    needs: clean-record-lists
+    uses: ansys/pygranta/.github/workflows/check-concurrent-workflows.yml@main
+
+  stop-vm:
+    name: "Stop Azure VM"
+    runs-on: ubuntu-latest
+    needs: check-workflow-runs
+    if: ${{ !cancelled() && !(inputs.skip-vm-management) && needs.check-workflow-runs.outputs.active-runs != 'true' }}
+    strategy:
+      matrix:
+        server:
+          - "AZURE_VM_NAME_DEV"
+          - "AZURE_VM_NAME_27R1"
+          - "AZURE_VM_NAME_26R1"
+          - "AZURE_VM_NAME_25R2"
+          - "AZURE_VM_NAME_25R1"
+          - "AZURE_VM_NAME_24R2"
+    steps:
+      - uses: azure/CLI@9eb25b8360668fb0ecbafa808d40e2197b2f5f52  #v3.0.0
+        env:
+          APP_ID: ${{ secrets.AZURE_APP_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SECRET: ${{ secrets.AZURE_SECRET }}
+          RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          SERVER_NAME: ${{ secrets[matrix.server] }}  # zizmor: ignore[overprovisioned-secrets,obfuscation] - No support in matrix for variable interpolation
+        with:
+          azcliversion: 2.32.0
+          inlineScript: |
+            az login --service-principal -u ${APP_ID} -p ${SECRET} --tenant ${TENANT_ID}
+            az vm deallocate -g ${RESOURCE_GROUP} -n ${SERVER_NAME} --no-wait
