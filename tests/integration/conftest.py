@@ -20,6 +20,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+import logging
 import os
 from typing import List
 from unittest.mock import Mock
@@ -40,6 +41,7 @@ from ansys.grantami.serverapi_openapi.v2025r2.models import (
     GsaTextMatchBehavior,
     GsaVersionState,
 )
+from ansys.openapi.common import ApiException
 from common import (
     DB_KEY,
     DB_KEY_RS,
@@ -51,6 +53,11 @@ import pytest
 
 from ansys.grantami.recordlists import Connection, RecordList, RecordListItem, RecordListsApiClient
 from ansys.grantami.recordlists._connection import _ClientFactory
+
+# Every list created by the integration tests has a name starting with this prefix.
+LIST_NAME_PREFIX = "IntegrationTestList"
+
+logger = logging.getLogger(__name__)
 
 
 @pytest.fixture(scope="session")
@@ -85,7 +92,8 @@ def admin_client(
     """
     Fixture providing a real ApiClient to run integration tests against an instance of Granta MI
     Server API.
-    On teardown, deletes all lists named using the fixture `list_name`.
+    On setup, deletes lists left over from previous sessions, for example when a CI run was
+    cancelled before teardown. On teardown, deletes all lists named using the fixture `list_name`.
     """
     connection = Connection(sl_url).with_credentials(list_admin_username, list_admin_password)
     try:
@@ -98,12 +106,11 @@ def admin_client(
         else:
             raise e
 
+    _delete_test_lists(client, LIST_NAME_PREFIX)
+
     yield client
 
-    all_lists = client.get_all_lists()
-    for record_list in all_lists:
-        if list_name in record_list.name:
-            client.delete_list(record_list)
+    _delete_test_lists(client, list_name)
 
 
 @pytest.fixture(scope="session")
@@ -113,7 +120,9 @@ def basic_client(
     """
     Fixture providing a real ApiClient to run integration tests against an instance of Granta MI
     Server API.
-    On teardown, deletes all lists named using the fixture `list_name`.
+    On setup, deletes lists left over from previous sessions, including the user's private lists
+    that the admin user cannot see. On teardown, deletes all lists named using the fixture
+    `list_name`.
     """
     connection = Connection(sl_url).with_credentials(
         list_username_no_permissions,
@@ -129,11 +138,35 @@ def basic_client(
         else:
             raise e
 
+    _delete_test_lists(client, LIST_NAME_PREFIX)
+
     yield client
 
-    all_lists = client.get_all_lists()
-    for record_list in all_lists:
-        client.delete_list(record_list)
+    _delete_test_lists(client, list_name)
+
+
+def _delete_test_lists(client: RecordListsApiClient, name_contains: str) -> None:
+    """
+    Withdraw and delete every list visible to ``client`` whose name contains ``name_contains``.
+
+    Lists the user cannot withdraw or delete are left in place and logged, so one undeletable
+    list cannot fail the whole session.
+    """
+    for record_list in client.get_all_lists():
+        if name_contains not in record_list.name:
+            continue
+        try:
+            if record_list.published:
+                if not record_list.awaiting_approval:
+                    record_list = client.request_list_approval(record_list)
+                record_list = client.unpublish_list(record_list)
+            client.delete_list(record_list)
+        except ApiException as e:
+            # Log rather than warn: pytest turns warnings into errors for this project.
+            logger.warning(
+                f"Could not delete record list {record_list.name!r} "
+                f"({record_list.identifier}): HTTP {e.status_code}"
+            )
 
 
 @pytest.fixture(scope="session")
@@ -149,8 +182,7 @@ def list_name(unique_id) -> str:
     Provides a name for new lists. All lists created with this name are deleted on teardown of
     `api_client`.
     """
-    prefix = "IntegrationTestList"
-    return f"{prefix}_{unique_id}"
+    return f"{LIST_NAME_PREFIX}_{unique_id}"
 
 
 @pytest.fixture
