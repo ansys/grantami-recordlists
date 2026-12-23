@@ -92,21 +92,21 @@ examples = [{ name = "jupyterlab", specifier = ">=4.0.0" }]
 
 [[package]]
 name = "ansys-grantami-serverapi-openapi"
-version = "7.0.0.dev1408"
+version = "7.0.0.dev1410"
 source = { registry = "https://pkgs.dev.azure.com/pyansys/_packaging/pyansys/pypi/simple/" }
 dependencies = [
     { name = "ansys-openapi-common" },
     { name = "python-dateutil" },
     { name = "requests" },
 ]
-sdist = { url = "https://pkgs.dev.azure.com/pyansys/_packaging/705e121a-9631-49f5-8aaf-c7142856f923/pypi/download/ansys-grantami-serverapi-openapi/7.dev1408/ansys_grantami_serverapi_openapi-7.0.0.dev1408.tar.gz", hash = "sha256:b083e509dc8ad27424c25c130ff7631f35566756b903f6c1ae4a4c12cb64f61d", size = 2665061, upload-time = "2026-12-08T13:03:51Z" }
+sdist = { url = "https://pkgs.dev.azure.com/pyansys/_packaging/705e121a-9631-49f5-8aaf-c7142856f923/pypi/download/ansys-grantami-serverapi-openapi/7.dev1410/ansys_grantami_serverapi_openapi-7.0.0.dev1410.tar.gz", hash = "sha256:5158c6543a788e78d120f1268b1444124c82a9d26590410d736e8cef0db47074", size = 3630129, upload-time = "2026-12-10T13:50:03Z" }
 wheels = [
-    { url = "https://pkgs.dev.azure.com/pyansys/_packaging/705e121a-9631-49f5-8aaf-c7142856f923/pypi/download/ansys-grantami-serverapi-openapi/7.dev1408/ansys_grantami_serverapi_openapi-7.0.0.dev1408-py3-none-any.whl", hash = "sha256:c7338eb1e25732ba8f8b9c5731bcdd3e4dc98847b1c9f7b35287add9bd30e819", size = 10718266, upload-time = "2026-12-08T13:03:49Z" },
+    { url = "https://pkgs.dev.azure.com/pyansys/_packaging/705e121a-9631-49f5-8aaf-c7142856f923/pypi/download/ansys-grantami-serverapi-openapi/7.dev1410/ansys_grantami_serverapi_openapi-7.0.0.dev1410-py3-none-any.whl", hash = "sha256:103c7f308bbbcd069351b143d42cd45745a598b64a55043756c0623f83ffede5", size = 14657416, upload-time = "2026-12-10T13:50:01Z" },
 ]
 
 [[package]]
 name = "ansys-openapi-common"
-version = "2.4.2"
+version = "2.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyparsing" },
@@ -115,9 +115,9 @@ dependencies = [
     { name = "requests-negotiate-sspi", marker = "sys_platform == 'win32'" },
     { name = "requests-ntlm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2d/70/be732f2e795583220bbe0ad13fe7c74b3e086d12714d0996e2a9a50c81b8/ansys_openapi_common-2.4.2.tar.gz", hash = "sha256:14b55fef0d5a0976e91f2d9cb20676a69238c19c2f350104dd6739017fd9334c", size = 592371, upload-time = "2026-11-26T13:29:12.3Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/99/5b384c6677c34a4a84e07fe915a173bb693a50fd2dd8fe3531a3924acd0a/ansys_openapi_common-2.5.1.tar.gz", hash = "sha256:d191cd6d47d2d8a62ea84c1f90f2f6029e2e1221ac203676895f2daae299fe90", size = 591366, upload-time = "2026-12-10T09:19:55.827Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/15/3e/2828c6cca422dec4459df1a4974c485391c86527a8cb399047ca151a7667/ansys_openapi_common-2.4.2-py3-none-any.whl", hash = "sha256:e44ebbc661ac5ddd711e87c772216676f8885f7df4a813a2e4b9f8524eb9742f", size = 36135, upload-time = "2026-11-26T13:29:10.652Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/78/b22d74e1c9e2496836957597215b25089a9d181b6f84a0b3895a9442235e/ansys_openapi_common-2.5.1-py3-none-any.whl", hash = "sha256:0dff373db666969ce5a2e0366b752042b4e9e33eda1db476ff7b1259d7578989", size = 43844, upload-time = "2026-12-10T09:19:54.45Z" },
 ]
 
 [[package]]
